@@ -1,0 +1,36 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-tsla
+    ports:
+      - "11434:11434"
+    volumes:
+      - ${HOME}/.ollama:/root/.ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    restart: unless-stopped
+
+  tsla-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tsla-news-agent
+    depends_on:
+      - ollama
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434}
+      LLM_MODEL: ${LLM_MODEL:-gpt-oss:20b}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      BACKUP_LLM_PROVIDER: ${BACKUP_LLM_PROVIDER:-}
+      BACKUP_LLM_BASE_URL: ${BACKUP_LLM_BASE_URL:-}
+      BACKUP_LLM_MODEL: ${BACKUP_LLM_MODEL:-}
+      BACKUP_LLM_API_KEY: ${BACKUP_LLM_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      POLL_INTERVAL_MINUTES: ${POLL_INTERVAL_MINUTES:-60}
+      NEWS_LIMIT: ${NEWS_LIMIT:-5}
+    volumes:
+      - ./mind:/app/mind
+      - ./data:/app/data
+    restart: unless-stopped
